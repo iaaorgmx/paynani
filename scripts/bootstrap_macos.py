@@ -224,8 +224,15 @@ def ensure_himalaya_v2(args: argparse.Namespace) -> None:
     # so a 3.x from Homebrew ahead of ~/.local/bin would still be the one used.
     first = command_in_path("himalaya") or str(local / "bin" / "himalaya")
     if not Path(first).exists() or himalaya_major(first) != "2":
-        die(EX_STEP, f"himalaya v2.x is still not the one on PATH ({first}); "
-                     "if it is Homebrew's 3.x, run: brew uninstall himalaya, then bootstrap.sh again")
+        # Say what is there rather than guess why (Iris, #787).
+        found = "nothing"
+        if Path(first).exists():
+            result = subprocess.run([first, "--version"], capture_output=True, text=True)
+            found = ((result.stdout or result.stderr).splitlines() or ["?"])[0]
+        hint = ("; it is Homebrew's: run brew uninstall himalaya, then bootstrap.sh again"
+                if "/homebrew/" in first or first.startswith("/usr/local/") else "")
+        die(EX_STEP, f"himalaya v2.x is still missing after the installer ran: found '{found}' "
+                     f"at {first}, wanted {HIMALAYA_VERSION} in {local / 'bin'}{hint}")
 
 
 def detect_runtimes(home: Path) -> list[str]:

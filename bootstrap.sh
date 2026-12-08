@@ -316,7 +316,11 @@ else
     say "installing himalaya $HIMALAYA_VERSION into $home/.local"
     run_user env "PREFIX=$home/.local" sh -c "curl -fsSL $HIMALAYA_INSTALLER | $HIMALAYA_PIN | sh"
     if [[ $dry_run -eq 0 && "$(himalaya_major)" != 2 ]]; then
-        die "$EX_STEP" "himalaya v2.x is still missing after the installer ran; a himalaya 3.x earlier in PATH (Homebrew, cargo) wins over ~/.local/bin, remove it (INSTALL.md section 4.2)"
+        # Say what is there rather than guess why (Iris, #787): the first pattern
+        # failure looked like a PATH problem and was not one.
+        found=$(as_user himalaya --version 2>/dev/null | head -n 1 || true)
+        where=$(as_user sh -c 'command -v himalaya' 2>/dev/null || true)
+        die "$EX_STEP" "himalaya v2.x is still missing after the installer ran: found '${found:-nothing}' at '${where:-not on PATH}', wanted $HIMALAYA_VERSION in $home/.local/bin (INSTALL.md section 4.2)"
     fi
 fi
 
