@@ -299,10 +299,12 @@ command -v himalaya >/dev/null && himalaya --version
 scripts/install.sh --runtime openclaw --dry-run
 ```
 
-If Himalaya is missing and Homebrew is available:
+If Himalaya is missing, install 2.x into `~/.local/bin`. Homebrew's `himalaya`
+is 3.x since 2026-11-26 and does not work with paynani (section 4.3):
 
 ```bash
-brew install himalaya
+curl -fsSL https://raw.githubusercontent.com/pimalaya/himalaya/v2.2.1/install.sh \
+  | sed 's#/latest/download/#/download/v2.2.1/#' | PREFIX=~/.local sh
 ```
 
 The macOS installer creates:
@@ -707,17 +709,22 @@ himalaya account list     # every pre-existing account must still be there
 ### 4.2 Install, only if missing
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/pimalaya/himalaya/master/install.sh | PREFIX=~/.local sh
+curl -fsSL https://raw.githubusercontent.com/pimalaya/himalaya/v2.2.1/install.sh \
+  | sed 's#/latest/download/#/download/v2.2.1/#' | PREFIX=~/.local sh
 ```
 
-Prefer this user-local binary over the system package, which may lag the version
-whose config schema you are writing against.
+This installs v2.2.1. Upstream's installer always downloads the newest release,
+and since 2026-11-26 that is v3.0.0, which changed the config schema and is not
+supported (section 4.3); the `sed` keeps it on the v2 tag. Prefer this user-local
+binary over the system package or Homebrew, which ship 3.x.
 
 ### 4.3 Configure
 
 **Paynani requires Himalaya v2.x for sending.** v1.x has no `smtp send`, and
 `send.sh` needs that subcommand to keep Bcc in the SMTP envelope and out of the
 message body.
+Himalaya 3.x is not supported either: it changed the config schema and an
+unknown key fails the load. Do not run `brew upgrade himalaya` on a paynani host.
 
 ```bash
 himalaya --version   # must report v2.x

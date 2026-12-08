@@ -317,11 +317,26 @@ def dry_run_plans_missing_formulae(w: World):
     code, out, err = w.run("--runtime", "openclaw", "--yes", "--dry-run")
     text = out + err
     check("dry-run plans brew install without mutating", code == 0 and "would: " in text, text)
-    check("dry-run includes himalaya in the Homebrew plan",
-          "brew install himalaya" in text, text)
+    # 0.27.0: Homebrew only has himalaya 3.x, so 2.x comes from the pinned installer.
+    check("dry-run does not ask Homebrew for himalaya",
+          "himalaya" not in "".join(l for l in text.splitlines() if " install " in l and "brew" in l), text)
+    check("dry-run plans the pinned himalaya v2.2.1 into ~/.local",
+          "PREFIX=" in text and "/pimalaya/himalaya/v2.2.1/install.sh" in text
+          and "/download/v2.2.1/" in text, text)
 
 
 with_world(dry_run_plans_missing_formulae)
+
+
+def himalaya_v3_is_replaced_by_the_pin(w: World):
+    w._write("himalaya", "#!/usr/bin/env bash\necho 'himalaya v3.0.0'\n")
+    code, out, err = w.run("--runtime", "openclaw", "--yes", "--dry-run")
+    text = out + err
+    check("a himalaya 3.x on PATH counts as missing: the pinned installer is planned",
+          code == 0 and "/pimalaya/himalaya/v2.2.1/install.sh" in text, text)
+
+
+with_world(himalaya_v3_is_replaced_by_the_pin)
 
 
 def root_dry_run_reexecs_as_sudo_user(w: World):
