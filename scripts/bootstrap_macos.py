@@ -44,7 +44,7 @@ HOMEBREW_INSTALL = "https://brew.sh/"
 # rewritten to that tag, into ~/.local/bin.
 HIMALAYA_VERSION = "v2.2.1"
 HIMALAYA_INSTALLER = f"https://raw.githubusercontent.com/pimalaya/himalaya/{HIMALAYA_VERSION}/install.sh"
-HIMALAYA_PIN = f"sed 's#/releases/latest/download/#/releases/download/{HIMALAYA_VERSION}/#'"
+HIMALAYA_PIN = f"sed 's#/latest/download/#/download/{HIMALAYA_VERSION}/#'"
 
 
 class BootstrapError(Exception):

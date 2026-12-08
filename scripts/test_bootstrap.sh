@@ -305,7 +305,14 @@ assert "himalaya missing: the official installer runs as the user into ~/.local"
 assert "the himalaya installer comes from the pinned v2 tag, not master" \
     'called "curl -fsSL https://raw.githubusercontent.com/pimalaya/himalaya/v2.2.1/install.sh" && ! called "himalaya/master/"'
 assert "...and its latest download is rewritten to that tag" \
-    'calledE "sh -c curl .* \| sed .*/releases/download/v2.2.1/.* \| sh"'
+    'calledE "sh -c curl .* \| sed .*/download/v2.2.1/.* \| sh"'
+# The rewrite has to match the installer's real line, which reads "$RELEASES_URL/latest/…"
+# (no literal /releases): a first pattern missed it, and only bootstrap-e2e saw v3 again.
+pin=$(sed -n 's/^HIMALAYA_PIN="\(.*\)"$/\1/p' "$BOOTSTRAP" | sed 's/\$HIMALAYA_VERSION/v2.2.1/')
+upstream='     "$RELEASES_URL/latest/download/himalaya.$target.tgz"'
+rewritten=$(printf '%s\n' "$upstream" | sh -c "$pin")
+assert "the pin rewrites upstream's own download line to v2.2.1" \
+    '[ "$rewritten" = "     \"\$RELEASES_URL/download/v2.2.1/himalaya.\$target.tgz\"" ]'
 assert "linger is enabled"                                  'called "loginctl enable-linger owner"'
 assert "the clone goes to the harness workspace, as the user, at the newest tag" \
     'calledE "sudo -u owner -H env -i .* git clone --branch v0.11.0 https://example.invalid/paynani.git $home/.claude/workspace/paynani"'

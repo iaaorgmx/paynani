@@ -304,7 +304,7 @@ is 3.x since 2026-11-26 and does not work with paynani (section 4.3):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/pimalaya/himalaya/v2.2.1/install.sh \
-  | sed 's#/releases/latest/download/#/releases/download/v2.2.1/#' | PREFIX=~/.local sh
+  | sed 's#/latest/download/#/download/v2.2.1/#' | PREFIX=~/.local sh
 ```
 
 The macOS installer creates:
@@ -710,7 +710,7 @@ himalaya account list     # every pre-existing account must still be there
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/pimalaya/himalaya/v2.2.1/install.sh \
-  | sed 's#/releases/latest/download/#/releases/download/v2.2.1/#' | PREFIX=~/.local sh
+  | sed 's#/latest/download/#/download/v2.2.1/#' | PREFIX=~/.local sh
 ```
 
 This installs v2.2.1. Upstream's installer always downloads the newest release,

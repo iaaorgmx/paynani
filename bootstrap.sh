@@ -116,7 +116,7 @@ GETFACL=${BOOTSTRAP_GETFACL:-getfacl}
 # rewritten to that tag; the version check after it catches any other drift.
 HIMALAYA_VERSION=v2.2.1
 HIMALAYA_INSTALLER=https://raw.githubusercontent.com/pimalaya/himalaya/$HIMALAYA_VERSION/install.sh
-HIMALAYA_PIN="sed 's#/releases/latest/download/#/releases/download/$HIMALAYA_VERSION/#'"
+HIMALAYA_PIN="sed 's#/latest/download/#/download/$HIMALAYA_VERSION/#'"
 
 # The runtime names, in the order of HARNESS_ROOTS in harness/paths.py.
 RUNTIMES=(openclaw hermes claudecode codex opencode antigravity)

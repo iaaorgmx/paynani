@@ -322,7 +322,7 @@ def dry_run_plans_missing_formulae(w: World):
           "himalaya" not in "".join(l for l in text.splitlines() if " install " in l and "brew" in l), text)
     check("dry-run plans the pinned himalaya v2.2.1 into ~/.local",
           "PREFIX=" in text and "/pimalaya/himalaya/v2.2.1/install.sh" in text
-          and "/releases/download/v2.2.1/" in text, text)
+          and "/download/v2.2.1/" in text, text)
 
 
 with_world(dry_run_plans_missing_formulae)
