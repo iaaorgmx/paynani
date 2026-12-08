@@ -36,12 +36,12 @@ wa = ev.whatsapp_event(account="wa:1", message_hash="h", e164="+15550001111", li
                        local_time="10:00:00", contact_type="Service")
 assert "[whatsapp 10:00:00, tipo: Service, roster]" in wa["notification_text"], wa["notification_text"]
 
-tg = ev.telegram_event(account="tg:1", ref="tg:r", digest="d", sender_name="GitHub", kind="text", text="hola",
+tg = ev.telegram_event(account="tg:1", ref="tg:r", digest="d", sender_name="Netflix", kind="text", text="hola",
                        media_label="", sent_at="", roster_match=True, local_time="10:00:00",
                        contact_type="Service")
 assert "[telegram 10:00:00, tipo: Service, roster]" in tg["notification_text"], tg["notification_text"]
 
-p = il.parts("GitHub <notifications@github.com>", "PR", "", True, contact_type="Service")
+p = il.parts("ChatGPT <noreply@chatgpt.example>", "Recibo", "", True, contact_type="Service")
 assert ", tipo: Service, roster]" in p["notification_text"], p["notification_text"]
 p2 = il.parts("Ana <ana@example.org>", "Hola", "", True, contact_type="Human")
 assert "tipo:" not in p2["notification_text"], p2["notification_text"]
@@ -50,7 +50,7 @@ assert "tipo:" not in p3["notification_text"], p3["notification_text"]
 
 text = """| Name | Email | Type | Telegram |
 |---|---|---|---|
-| GitHub | notifications@github.com | Service | 123456 |
+| ChatGPT | noreply@chatgpt.example | Service | 123456 |
 """
 with tempfile.TemporaryDirectory() as d:
     f = pathlib.Path(d) / "roster.md"

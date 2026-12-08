@@ -592,7 +592,8 @@ def validate_github_login(login: str) -> bool:
 
 # The values the Type column accepts, in the canonical spelling written to the
 # file (#781 FR-1). `Company` is a company's general address and `Service` a
-# subscription service (ChatGPT, Netflix, GitHub); neither is a person or an agent.
+# subscription service (ChatGPT, Netflix); neither is a person or an agent. A
+# notifier's address (notifications@github.com) is not one: see roster.md.example.
 ROSTER_TYPES = ("Human", "AI Agent", "Company", "Service")
 TYPE_ERROR = "type must be Human, AI Agent, Company or Service"
 
