@@ -17,6 +17,8 @@ El plan no corre `install.sh`: reinicia el listener (con las cuentas adicionales
 
 **PaynaniWebMT y PaynaniApp-Agentic** ofrecen Company y Service solo con un paynani 0.27.0 o posterior. Las versiones anteriores de las apps siguen funcionando: paynani no deja que cambien un Company o un Service a Human sin querer (Metis[Q276]).
 
+**Himalaya sigue en 2.x.** El upgrade no lo toca. En macOS, no corras `brew upgrade himalaya`: Homebrew trae 3.0.0, que paynani no soporta (#787).
+
 - **`bootstrap.sh` instala Himalaya v2.2.1, no la última** (0.27.0). El 2026-11-26 Himalaya publicó v3.0.0 como Latest. Cambió el esquema de configuración, y una clave desconocida hace fallar la carga. El instalador de Himalaya siempre baja Latest, y Homebrew ya trae 3.0.0, así que desde ese día cada `bootstrap.sh` paraba en «himalaya v2.x is still missing», en Linux y en macOS. Ahora el instalador sale de la etiqueta v2.2.1 y su descarga se fija a esa versión. En macOS ya no se pide a Homebrew: va a `~/.local/bin`, y si un 3.x de Homebrew queda antes en el PATH, el bootstrap lo dice (`brew uninstall himalaya`). INSTALL.md §4.2 trae el mismo comando. **En un host que ya funciona, no corras `brew upgrade himalaya`.** Lo encontró `bootstrap-e2e` en el PR de la 0.27.0.
 
 - **Roster: tipos `Company` y `Service`** (#781 T1, #780, Julian). La columna Type acepta `Human`, `AI Agent`, `Company` y `Service`. `Company` es el correo general de una compañía y `Service`, el de un servicio de suscripción (ChatGPT, Netflix). Se guardan con esa ortografía aunque se escriban en minúsculas, y la fila del dueño sigue siendo `Human`. `scripts/paynani roster add --type` ahora rechaza un tipo que no existe; antes lo escribía tal cual.
