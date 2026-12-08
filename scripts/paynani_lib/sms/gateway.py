@@ -1080,6 +1080,17 @@ class Gateway:
         member = next((m for m in members if e164 and e164 in m["phones"]), None)
         return rules_mod.notice(member["rules"] if member else None, self.roster_service.rules_root)
 
+    def _member_type(self, e164: str | None) -> str:
+        """El tipo de la fila del roster con ese número, para `tipo:` en el aviso (PRD #781 FR-6)."""
+        from paynani_lib import roster_edit
+
+        try:
+            _, members = roster_edit.members(self.roster_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError):
+            return ""
+        member = next((m for m in members if e164 and e164 in m["phones"]), None)
+        return member["type"] if member else ""
+
     def _catch_all_note(self) -> dict | None:
         """El Catch-All de SMS para un SMS de un número fuera del roster (PRD #535, #576), o None."""
         from paynani_lib import rules as rules_mod
@@ -1141,7 +1152,8 @@ class Gateway:
         envelope = ev.sms_event(device_id=device_id, message_id=mid, e164=e164, raw_sender=raw, rules=rules_note,
                                 sender_name=name, text=text, sent_at=str(msg.get("sent_at", "")),
                                 roster_match=in_roster, local_time=time.strftime("%H:%M:%S"),
-                                api_reply=conv, api_optout=optout[0] if optout else None, catch_all=catch)
+                                api_reply=conv, api_optout=optout[0] if optout else None, catch_all=catch,
+                                contact_type=self._member_type(e164) if in_roster else None)
         try:
             result = self._journal(mid, envelope, {
                 "type": "sms.in", "from_raw": raw, "from_e164": e164, "text": text,

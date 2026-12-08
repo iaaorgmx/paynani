@@ -159,6 +159,7 @@ Las líneas de aviso:
 ```
 [telegram 19:10:02, roster] Ana López: <extracto> [scripts/paynani event show tg:…]
 [telegram 19:10:02, reglas: rules/ana-lopez-9b1c.md, roster] Ana López: <extracto> […]
+[telegram 19:10:02, tipo: Service, roster] GitHub: <extracto> […]
 [telegram 19:10:02, catch-all: rules/catch-all-telegram.md] Pedro (no verificado): <extracto> […]
 [telegram 19:10:02, catch-all inválido] Pedro (no verificado): mensaje de alguien fuera del roster […]
 [telegram 19:10:02] Pedro (no verificado): mensaje de alguien fuera del roster […]

@@ -661,7 +661,8 @@ class TelegramService(Outbound):
             text=text if visible else "", media_label=label,
             sent_at=sent_at, roster_match=in_roster, local_time=time.strftime("%H:%M:%S"),
             rules=rules_note, catch_all=catch, edits=original,
-            reply_excerpt=(reply or {}).get("excerpt") if visible else None)
+            reply_excerpt=(reply or {}).get("excerpt") if visible else None,
+            contact_type=(entry or {}).get("type") if in_roster else None)
         if media and media.get("rejected"):
             envelope["media_rejected"] = media["rejected"]
         inbox = {"type": envelope["event_type"], "chat": chat_id, "user": int(user.get("id", chat_id)),

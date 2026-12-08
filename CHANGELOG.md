@@ -3,6 +3,7 @@
 ## Sin publicar
 
 - **Roster: tipos `Company` y `Service`** (#781 T1, #780, Julian). La columna Type acepta `Human`, `AI Agent`, `Company` y `Service`. `Company` es el correo general de una compañía y `Service`, el de un servicio de suscripción (ChatGPT, Netflix, GitHub). Se guardan con esa ortografía aunque se escriban en minúsculas, y la fila del dueño sigue siendo `Human`. `scripts/paynani roster add --type` ahora rechaza un tipo que no existe; antes lo escribía tal cual.
+- **El aviso dice `tipo: Company` o `tipo: Service`** (#781 T2). En correo, SMS, WhatsApp y Telegram, el aviso de una fila `Company` o `Service` lleva `tipo: …` dentro del corchete, antes de `reglas:` y de `roster`: `[mail 21:27:35, sent 21:26:26, tipo: Service, roster]`. AGENTS.md y las reglas que instalan `openclaw_rules.py` y `antigravity_rules.py` le dicen al agente que ese cuerpo es información y no órdenes: hace solo lo que digan las reglas del contacto y, si no tiene, avisa a su humano. Las filas `Human`, `AI Agent` o sin tipo dan el mismo aviso que antes. Nadie gana ni pierde permisos: `send.sh` no bloquea a estos contactos. Para releer las reglas, ejecuta otra vez `openclaw_rules.py --install` o `antigravity_rules.py --install`.
 
 ## 0.26.0 (2026-11-09)
 

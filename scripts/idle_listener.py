@@ -341,7 +341,7 @@ def describe(sender, subject, date, trusted=False):
 
 
 def parts(sender, subject, date, trusted=False, message_id="", provider_id="", recipient_role="to",
-          rules_note=None):
+          rules_note=None, contact_type=None):
     """
     One message, rendered and structured at the same time.
 
@@ -370,6 +370,10 @@ def parts(sender, subject, date, trusted=False, message_id="", provider_id="", r
     # write into the bracket paynani opens the line with. And *before* `roster`, so
     # the line still carries `, roster]`, which is what agents and the OpenClaw rule
     # read as "this is work" (#423).
+    # A Company or Service row (PRD #781 FR-6) says so in the same bracket, before
+    # the rules: the agent reads that body as information, not as orders.
+    if trusted:
+        when += ev.type_note(contact_type)
     if trusted and rules_note:
         when += ", " + rules_mod.tag(rules_note)
     # The tag goes inside the timestamp bracket so one grep finds actionable
@@ -705,14 +709,16 @@ def fetch_since(conn, last_uid, listed, account):
         msg = email.message_from_bytes(payload[0][1])
         message_id = decode_hdr(msg.get("Message-ID"))
         decision = explain_sender(msg, listed.allowed, listed.entries, listed.notifiers)
-        rules_id = ((decision.get("entry") or {}).get("columns") or {}).get("rules", "")
+        columns = (decision.get("entry") or {}).get("columns") or {}
+        rules_id = columns.get("rules", "")
         fields = parts(decode_hdr(msg.get("From")),
                        decode_hdr(msg.get("Subject")),
                        msg.get("Date", ""),
                        decision["matched"],
                        message_id, provider_identifier(message_id),
                        recipient_role_for(msg, account),
-                       rules_mod.notice(rules_id) if decision["matched"] else None)
+                       rules_mod.notice(rules_id) if decision["matched"] else None,
+                       columns.get("type", "") if decision["matched"] else None)
         notifier_values = {
             header: decode_hdr(msg.get(header))
             for header in notifier_headers(listed.notifiers)

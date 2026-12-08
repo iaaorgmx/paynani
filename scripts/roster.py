@@ -305,7 +305,7 @@ def roster_telegram(path: pathlib.Path) -> dict:
     """Los contactos de la columna `Telegram` (FR-11, FR-11a).
 
     `{"ids": {id: entry}, "usernames": {usuario: entry}, "problems": [...]}`, con
-    `entry` = `{name, address, rules}`. Un valor que no cumple la regla es un problema
+    `entry` = `{name, address, rules, type}`. Un valor que no cumple la regla es un problema
     `invalid`, y un id o `@usuario` que aparece en más de una fila es `duplicate`: esas
     filas no se reconocen por Telegram (falla cerrado). Los problemas nombran la fila,
     nunca el valor. Sin la columna, todo vacío.
@@ -328,7 +328,8 @@ def _telegram_from_text(text: str) -> dict:
         if not raw:
             continue
         address = next((normalise(f) for f in fields if is_address(normalise(f))), "")
-        entry = {"name": columns.get("name", ""), "address": address, "rules": columns.get("rules") or None}
+        entry = {"name": columns.get("name", ""), "address": address, "rules": columns.get("rules") or None,
+                 "type": columns.get("type", "")}
         value = telegram_value(raw)
         if value is None:
             problems.append({"name": entry["name"], "problem": "invalid"})
@@ -380,12 +381,15 @@ def roster_entries(path: pathlib.Path) -> list[dict]:
     Every roster row as `{name, address, type}`, for anything that wants to show
     the list rather than match against it.
 
-    `type` is informational. **Authorisation is membership, not type** — being on
-    this list is the whole permission, and a row is exactly as authorised whether
-    it says `Human`, `AI Agent`, or nothing at all. Nothing in this repository
-    branches on it, and anything that starts to should say so loudly, because a
-    reader who believes the column is load-bearing will eventually edit it
-    expecting something to change.
+    **Authorisation is membership, not type** — being on this list is the whole
+    permission, and a row is exactly as authorised whether it says `Human`,
+    `AI Agent`, `Company`, `Service`, or nothing at all.
+
+    Saying so loudly, as promised here before #781: one thing now branches on the
+    type. A `Company` or `Service` row adds `tipo: …` to its notice
+    (`harness/event.py` `type_note`), and AGENTS.md tells the agent to read that
+    body as information and act only on the contact's rules. That narrows what the
+    agent does; it never widens who may reach it.
     """
     entries: list[dict] = []
     headers: list[str] = []

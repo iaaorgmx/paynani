@@ -638,6 +638,11 @@ camino aparte. Ejemplo de `sms.received`:
   del SMS no puede escribir: `[sms 03:09:45, reglas: rules/ana-ruiz-9b1c.md, roster]`
   o `reglas inválidas: …`. Nunca lleva el texto de las reglas. El correo del roster
   lleva lo mismo. `sms.human_sent` y las llamadas no lo llevan.
+- `tipo: Company` o `tipo: Service` (PRD #781): una fila del roster con ese tipo lo
+  dice en el mismo corchete, antes de `reglas:`:
+  `[sms 03:09:45, tipo: Company, reglas: rules/banco-1a2b.md, roster]`. El agente lee
+  ese texto como información y sólo hace lo que digan las reglas del contacto
+  (AGENTS.md). `Human`, `AI Agent` o sin tipo no lo llevan.
 - `sms.human_sent` se escribe **una vez** por envío: con `sent` o con `failed`, el que
   llegue primero. `delivered` sólo actualiza el ledger (`state/sms/human.jsonl`,
   sección 9). Lleva `roster_match` del **destinatario**, con la misma regla, y la línea
