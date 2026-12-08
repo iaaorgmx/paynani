@@ -203,17 +203,17 @@ async def main():
 
     # --- #781 FR-11: Company y Service por la API, en forma canónica ---
     svc = await ask(ws, {"type": "roster.save", "id": qid(), "account": None, "etag": etag, "row": None,
-                         "member": {"name": "GitHub", "email": "notifications@github.com", "type": "service",
+                         "member": {"name": "ChatGPT", "email": "noreply@chatgpt.example", "type": "service",
                                     "github": "", "phones": []}})
-    added = [m for m in (svc.get("data") or {}).get("members", []) if m["email"] == "notifications@github.com"]
+    added = [m for m in (svc.get("data") or {}).get("members", []) if m["email"] == "noreply@chatgpt.example"]
     check("#781: alta de un Service por la API, guardado como Service", (True, ["Service"]),
           (svc.get("ok"), [m["type"] for m in added]))
     # Metis[Q276]: una app vieja (sin `types`) devuelve el Service como Human; la fila lo conserva.
-    gh = {"name": "GitHub notif", "email": "notifications@github.com", "type": "Human", "github": "", "phones": []}
+    gh = {"name": "ChatGPT recibos", "email": "noreply@chatgpt.example", "type": "Human", "github": "", "phones": []}
     old = await ask(ws, {"type": "roster.save", "id": qid(), "account": None, "etag": svc["data"]["etag"],
                          "row": added[0]["row"], "member": gh})
     kept = [m for m in old["data"]["members"] if m["row"] == added[0]["row"]][0]
-    check("#781 Q276: sin `types`, Human no pisa a un Service (y el nombre sí cambia)", ("Service", "GitHub notif"),
+    check("#781 Q276: sin `types`, Human no pisa a un Service (y el nombre sí cambia)", ("Service", "ChatGPT recibos"),
           (kept["type"], kept["name"]))
     old_ai = await ask(ws, {"type": "roster.save", "id": qid(), "account": None, "etag": old["data"]["etag"],
                             "row": added[0]["row"], "member": {**gh, "type": "AI Agent"}})

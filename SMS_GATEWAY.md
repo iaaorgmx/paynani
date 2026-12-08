@@ -1070,6 +1070,7 @@ tipo nuevo (sección 10):
 | `phones` | `phone_e164` | Un número no está en E.164 (`^\+[1-9][0-9]{7,14}$`) |
 | `telegram` | `telegram` | No es un id de Telegram ni un `@usuario` válido (`roster.telegram_value`) |
 | `email` | `no_channel` | Sin correo, sin teléfono y sin Telegram |
+| `email` | `notifier` | El correo es de un notifier (`notifications@github.com` o uno declarado en `## Notifiers`), en un alta o al cambiar el correo de una fila (#784) |
 | `email` | `duplicate_email` | Otra fila de ese roster ya tiene ese correo (sin distinguir mayúsculas) |
 | `phones` | `duplicate_phone` | Otra fila de ese roster ya tiene ese número |
 | `telegram` | `duplicate_telegram` | Otra fila ya tiene ese id o `@usuario` (normalizado). El detalle no dice el valor |
