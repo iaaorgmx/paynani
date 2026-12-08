@@ -38,6 +38,13 @@ RUNTIME_ROOT = {
 # agent cannot read anything under ~/.gemini/antigravity-cli (#749 F0).
 CLONE_ROOT = {"antigravity": ".gemini"}
 HOMEBREW_INSTALL = "https://brew.sh/"
+# Himalaya is pinned (0.27.0): Homebrew and the upstream installer both moved to
+# v3.0.0 on 2026-11-26, which changed the config schema and dropped `smtp send`.
+# Same pin as bootstrap.sh: the installer from the v2 tag, its "latest" URL
+# rewritten to that tag, into ~/.local/bin.
+HIMALAYA_VERSION = "v2.2.1"
+HIMALAYA_INSTALLER = f"https://raw.githubusercontent.com/pimalaya/himalaya/{HIMALAYA_VERSION}/install.sh"
+HIMALAYA_PIN = f"sed 's#/latest/download/#/download/{HIMALAYA_VERSION}/#'"
 
 
 class BootstrapError(Exception):
@@ -185,8 +192,6 @@ def ensure_homebrew_tools(args: argparse.Namespace) -> tuple[str, str]:
     if not service_python:
         missing.append("python@3.13")
     himalaya = command_in_path("himalaya")
-    if not himalaya or himalaya_major(himalaya) != "2":
-        missing.append("himalaya")
 
     if missing:
         if args.dry_run:
@@ -197,13 +202,37 @@ def ensure_homebrew_tools(args: argparse.Namespace) -> tuple[str, str]:
         else:
             run([brew, "install", *dict.fromkeys(missing)])
             service_python = resolve_service_python(brew)
-            himalaya = command_in_path("himalaya")
 
     if not service_python:
         die(EX_UNSUPPORTED, "python3 is older than 3.10 or missing; install python@3.13 with Homebrew")
-    if not args.dry_run and (not himalaya or himalaya_major(himalaya) != "2"):
-        die(EX_STEP, "himalaya v2.x is still missing after Homebrew install")
+    if not himalaya or himalaya_major(himalaya) != "2":
+        ensure_himalaya_v2(args)
     return brew, service_python
+
+
+def ensure_himalaya_v2(args: argparse.Namespace) -> None:
+    """Install the pinned himalaya 2.x into ~/.local/bin; Homebrew only has 3.x now."""
+    local = Path.home() / ".local"
+    command = ["env", f"PREFIX={local}", "sh", "-c",
+               f"curl -fsSL {HIMALAYA_INSTALLER} | {HIMALAYA_PIN} | sh"]
+    if args.dry_run:
+        print("would: " + " ".join(command))
+        return
+    say(f"installing himalaya {HIMALAYA_VERSION} into {local}")
+    run(command)
+    # The LaunchAgents and send.sh take the first himalaya on PATH (install_macos.himalaya_dir),
+    # so a 3.x from Homebrew ahead of ~/.local/bin would still be the one used.
+    first = command_in_path("himalaya") or str(local / "bin" / "himalaya")
+    if not Path(first).exists() or himalaya_major(first) != "2":
+        # Say what is there rather than guess why (Iris, #787).
+        found = "nothing"
+        if Path(first).exists():
+            result = subprocess.run([first, "--version"], capture_output=True, text=True)
+            found = ((result.stdout or result.stderr).splitlines() or ["?"])[0]
+        hint = ("; it is Homebrew's: run brew uninstall himalaya, then bootstrap.sh again"
+                if "/homebrew/" in first or first.startswith("/usr/local/") else "")
+        die(EX_STEP, f"himalaya v2.x is still missing after the installer ran: found '{found}' "
+                     f"at {first}, wanted {HIMALAYA_VERSION} in {local / 'bin'}{hint}")
 
 
 def detect_runtimes(home: Path) -> list[str]:
