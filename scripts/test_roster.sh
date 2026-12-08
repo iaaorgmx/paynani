@@ -182,6 +182,18 @@ assert "# comentario de Ximena que debe sobrevivir" in migrated
 ok, result = roster.add_contact(migrated, "Metis", "metis@example.org", type_="AI Agent", github="metisclaudetob")
 assert ok, result
 assert "| Metis | metis@example.org | AI Agent | metisclaudetob |" in result
+# #781: Company and Service are accepted in canonical spelling; anything else is refused.
+ok, result = roster.add_contact(migrated, "GitHub", "notifications@github.com", type_="service")
+assert ok and "| GitHub | notifications@github.com | Service |" in result, result
+ok, result = roster.add_contact(migrated, "IAA", "contacto@iaa.example", type_="Company")
+assert ok and "| IAA | contacto@iaa.example | Company |" in result, result
+ok, reason = roster.add_contact(migrated, "Robot", "robot@example.org", type_="Robot")
+assert not ok and "Company or Service" in reason, reason
+ok, batch, notes = roster.batch_add_contacts(migrated, [{"name": "Netflix", "email": "info@netflix.example", "type": "SERVICE"}], migrate=False)
+assert ok and "| Netflix | info@netflix.example | Service |" in batch, (batch, notes)
+ok, _, errors = roster.batch_add_contacts(migrated, [{"name": "X", "email": "x@example.org", "type": "Robot"}], migrate=False)
+assert not ok and errors == ["row 1: type must be Human, AI Agent, Company or Service"], errors
+assert roster.ROSTER_TYPES == ("Human", "AI Agent", "Company", "Service")
 PY
 then
     printf '  PASS  %-8s %s\n' "schema" "all legacy Username writes reject until migrate, then recover"; pass=$((pass+1))

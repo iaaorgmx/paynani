@@ -155,7 +155,8 @@ def main(argv: list[str] | None = None) -> int:
     roster_add = roster_sub.add_parser("add", help="Add a contact.")
     roster_add.add_argument("name")
     roster_add.add_argument("address")
-    roster_add.add_argument("--type", help='e.g. "Human" or "AI Agent" (only if roster.md has a Type column).')
+    roster_add.add_argument("--type", help='"Human", "AI Agent", "Company" or "Service" '
+                                           '(only if roster.md has a Type column).')
     roster_add.add_argument("--github", help="GitHub login (only if roster.md has a GitHub column).")
     roster_add.add_argument("--phone", help="Phone number(s), comma separated, for SMS (only if roster.md has a Phone column). Stored in E.164.")
     roster_add.add_argument("--telegram", help="Telegram numeric id or @username (TELEGRAM.md §3). "
@@ -167,7 +168,7 @@ def main(argv: list[str] | None = None) -> int:
     roster_edit_p = roster_sub.add_parser("edit", help="Change fields of one contact, found by address.")
     roster_edit_p.add_argument("address")
     roster_edit_p.add_argument("--name")
-    roster_edit_p.add_argument("--type", help='"Human" or "AI Agent".')
+    roster_edit_p.add_argument("--type", help='"Human", "AI Agent", "Company" or "Service".')
     roster_edit_p.add_argument("--github", help='GitHub login; "" clears it.')
     roster_edit_p.add_argument("--phone", help='Phone number(s), comma separated, in E.164; "" clears them.')
     roster_edit_p.add_argument("--telegram", help='Telegram numeric id or @username; "" clears it. '
