@@ -358,14 +358,20 @@ try:
     check("the registration is not run on a Claude Code host",
           "python3 scripts/opencode_plugin.py --install" not in cmds, str(cmds))
     write(repo, "scripts/openclaw_rules.py", "v1\n")
+    write(repo, "scripts/antigravity_rules.py", "v1\n")
     write(repo, "scripts/claude_hook.py", "v1\n")
     sh(repo, "add", "-A")
     sh(repo, "commit", "-q", "-m", "hooks")
     sh(repo, "tag", "v2.1.0")
     hooks = {rt: up.commands(up.plan("v2.0.0", "v2.1.0", repo=repo, runtime=rt, system="Linux"))
-             for rt in ("openclaw", "claudecode", "hermes")}
+             for rt in ("openclaw", "antigravity", "claudecode", "hermes")}
     check("the OpenClaw standing rule has its own command on an OpenClaw host",
           "python3 scripts/openclaw_rules.py --install" in hooks["openclaw"], str(hooks["openclaw"]))
+    # 0.27.0: the Antigravity rule changed (PRD #781) and the plan did not say so.
+    check("the Antigravity standing rule has its own command on an Antigravity host",
+          "python3 scripts/antigravity_rules.py --install" in hooks["antigravity"], str(hooks["antigravity"]))
+    check("the Antigravity rule is not reinstalled on an OpenClaw host",
+          "python3 scripts/antigravity_rules.py --install" not in hooks["openclaw"], str(hooks["openclaw"]))
     check("the Claude Code hook has its own command on a Claude Code host",
           "python3 scripts/claude_hook.py --install" in hooks["claudecode"], str(hooks["claudecode"]))
     check("neither runs on a Hermes host", hooks["hermes"] == [], str(hooks["hermes"]))

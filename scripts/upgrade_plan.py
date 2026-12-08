@@ -114,6 +114,7 @@ RULES = (
     (r"^scripts/codex_hook\.py$", "reinstall-and-restart", "Codex session hooks", None, None, {"codex"}, "python3 scripts/codex_hook.py --install"),
     (r"^scripts/antigravity_hook\.py$", "reinstall-and-restart", "Antigravity CLI session hooks (~/.gemini/config/hooks.json)", None, None, {"antigravity"}, "python3 scripts/antigravity_hook.py --install"),
     (r"^scripts/openclaw_rules\.py$", "reinstall-and-restart", "OpenClaw standing rule (~/.openclaw/workspace/AGENTS.md)", None, None, {"openclaw"}, "python3 scripts/openclaw_rules.py --install"),
+    (r"^scripts/antigravity_rules\.py$", "reinstall-and-restart", "Antigravity CLI standing rule (~/.gemini/GEMINI.md)", None, None, {"antigravity"}, "python3 scripts/antigravity_rules.py --install"),
     # Long-running services.
     (r"^scripts/idle_listener\.py$", "restart", "listener", "listener-all", "listener-all", None, None),
     (r"^scripts/roster\.py$", "restart", "listener, SMS gateway and Telegram service", "roster-readers", "roster-readers", None, None),
