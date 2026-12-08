@@ -106,10 +106,23 @@ for raw, canon in (("company", "Company"), ("SERVICE", "Service"), ("Company", "
 for t in ("Company", "Service"):
     check(f"validate #781: el dueño no puede ser {t}", ("invalid", "type", "owner_type"),
           error_of(re_.validate, {**good, "type": t}, cols, others, owner=True))
-svc_text, svc_row, _ = re_.save_text(ROSTER, None, {"name": "GitHub", "email": "notifications@github.com",
+svc_text, svc_row, _ = re_.save_text(ROSTER, None, {"name": "ChatGPT", "email": "noreply@chatgpt.example",
                                                     "type": "service", "github": "", "phones": []})
 check("alta #781: un Service queda escrito como Service", "Service", re_.members(svc_text)[1][svc_row - 1]["type"])
 check("alta #781: un Service no es el dueño", False, re_.members(svc_text)[1][svc_row - 1]["owner"])
+# #784 (revisión de Iris): una dirección de notifier no va como contacto, de ningún tipo.
+gh_member = {"name": "GitHub", "email": "Notifications@GitHub.com", "type": "Service", "github": "", "phones": []}
+check("alta #784: notifications@github.com como contacto -> invalid email notifier", ("invalid", "email", "notifier"),
+      error_of(re_.save_text, ROSTER, None, gh_member))
+declared = ROSTER + "\n## Notifiers\n\n| Address | Header | Column |\n|---|---|---|\n| bot@jira.example | X-Jira-User | Name |\n"
+check("alta #784: un notifier declarado tampoco", ("invalid", "email", "notifier"),
+      error_of(re_.save_text, declared, None, {**gh_member, "email": "bot@jira.example", "type": "Human"}))
+check("edición #784: cambiar el correo de una fila a un notifier -> notifier", ("invalid", "email", "notifier"),
+      error_of(re_.save_text, ROSTER, 2, {**gh_member, "type": "AI Agent"}))
+legacy = svc_text.replace("noreply@chatgpt.example", "notifications@github.com")
+check("edición #784: una fila vieja que ya lo tiene se sigue pudiendo editar", "GitHub viejo",
+      re_.members(re_.save_text(legacy, svc_row, {**gh_member, "name": "GitHub viejo",
+                                                  "email": "notifications@github.com"})[0])[1][svc_row - 1]["name"])
 check("validate: teléfono sin columna Phone", ("invalid", "phones", "no_phone_column"),
       error_of(re_.validate, good, ["Name", "Email", "Type"], [], owner=False))
 check("validate: GitHub sin columna GitHub", ("invalid", "github", "no_github_column"),

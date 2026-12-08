@@ -471,6 +471,8 @@ def add_contact(text: str, name: str, address: str, *, type_: str = "", github: 
         return False, f"{address!r} is not an email address"
     if norm in _addresses_from_text(text):
         return False, f"{address} is already on the roster"
+    if norm in notifier_addresses(text):
+        return False, f"{address} is a notifier: its header names who wrote, so it is not a contact"
     # `roster add --type` used to write whatever it was given (#781): check it and
     # store the canonical spelling, so `--type service` lands as `Service`.
     if canonical_type(type_) is None:
@@ -627,6 +629,8 @@ def batch_add_contacts(text: str, contacts: list[dict], *, migrate: bool = True)
             return False, text, [f"row {i}: {address!r} is not an email address"]
         if norm in seen or norm in batch_seen:
             return False, text, [f"row {i}: {address} is duplicate"]
+        if norm in notifier_addresses(text):
+            return False, text, [f"row {i}: {address} is a notifier, not a contact"]
         if not validate_type(type_):
             return False, text, [f"row {i}: {TYPE_ERROR}"]
         type_ = canonical_type(type_)
@@ -675,7 +679,20 @@ def notifiers(path: pathlib.Path) -> list[dict]:
     for it twice produced rosters full of handles that matched nothing (#188).
     Without the column, nothing is implied.
     """
-    text = _read(path)
+    return _notifiers_from_text(_read(path))
+
+
+def notifier_addresses(text: str) -> set[str]:
+    """
+    Every address that must not be a contact row (#784, Iris's review): the declared
+    notifiers and GitHub's, with or without a `GitHub` column. A contact row with one
+    of them wins over the notifier, so its header stops naming the author and every
+    sender on that platform counts as the row.
+    """
+    return {n["address"] for n in _notifiers_from_text(text)} | {GITHUB_NOTIFIER["address"]}
+
+
+def _notifiers_from_text(text: str) -> list[dict]:
     out: list[dict] = []
     for fields, is_header, _ in _rows(text, "notifiers"):
         if is_header:

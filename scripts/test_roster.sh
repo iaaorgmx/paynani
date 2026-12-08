@@ -183,8 +183,13 @@ ok, result = roster.add_contact(migrated, "Metis", "metis@example.org", type_="A
 assert ok, result
 assert "| Metis | metis@example.org | AI Agent | metisclaudetob |" in result
 # #781: Company and Service are accepted in canonical spelling; anything else is refused.
-ok, result = roster.add_contact(migrated, "GitHub", "notifications@github.com", type_="service")
-assert ok and "| GitHub | notifications@github.com | Service |" in result, result
+ok, result = roster.add_contact(migrated, "ChatGPT", "noreply@chatgpt.example", type_="service")
+assert ok and "| ChatGPT | noreply@chatgpt.example | Service |" in result, result
+# #784: a notifier's address is never a contact row, of any type (CLI and batch).
+ok, reason = roster.add_contact(migrated, "GitHub", "notifications@github.com", type_="Service")
+assert not ok and "notifier" in reason, reason
+ok, _, errors = roster.batch_add_contacts(migrated, [{"name": "GitHub", "email": "notifications@github.com", "type": "Human"}], migrate=False)
+assert not ok and errors == ["row 1: notifications@github.com is a notifier, not a contact"], errors
 ok, result = roster.add_contact(migrated, "IAA", "contacto@iaa.example", type_="Company")
 assert ok and "| IAA | contacto@iaa.example | Company |" in result, result
 ok, reason = roster.add_contact(migrated, "Robot", "robot@example.org", type_="Robot")

@@ -24,7 +24,18 @@ from .. import i18n
 from .shell import e
 
 NEW_RULES = "---\nversion: 1\nenabled: true\n---\n\n## General\n\n"
-TYPES = ("Human", "AI Agent")
+TYPES = ("Human", "AI Agent", "Company", "Service")   # PRD #781 FR-9; el mismo orden que roster.ROSTER_TYPES
+
+
+def type_chip(type_) -> str:
+    """El chip del tipo en la lista (PRD #781 FR-10). Company y Service tienen color propio;
+    un tipo que no es de la lista sale sin chip, como texto tenue."""
+    t = str(type_ or "").strip()
+    if not t:
+        return ""
+    if t not in TYPES:
+        return f'<span class="quiet">{e(t)}</span>'
+    return f'<span class="estado tipo-{t.lower().replace(" ", "-")}">{e(t)}</span>'
 
 
 def q(**params) -> str:
@@ -100,7 +111,7 @@ def list_body(accounts: list[dict], listing: dict, csrf: str, ok: str = "", erro
         if not m.get("owner"):
             actions.append(f'<a class="peligro" href="/roster/quitar?{e(q(cuenta=acc, fila=row))}">{th("web.roster.remove")}</a>')
         out.append(f"""<li>
-  <div class="contacto"><b>{e(m.get('name') or '—')}</b> <span class="quiet">{e(m.get('type') or '')}</span> {' '.join(badges)}
+  <div class="contacto"><b>{e(m.get('name') or '—')}</b> {type_chip(m.get('type'))} {' '.join(badges)}
   <div class="quiet">{contact}{github}</div></div>
   <div class="acciones-fila">{' · '.join(actions)}</div>
 </li>""")
@@ -121,8 +132,10 @@ def edit_body(account, listing: dict, member: dict | None, csrf: str, error=None
     title = th("web.roster.edit_h", name=(member or {}).get("name", "")) if member else th("web.roster.add_h")
     phones = m.get("phones")
     phones = ", ".join(phones) if isinstance(phones, list) else (phones or "")
+    # La fila del dueño sigue en Human (FR-2): el servidor lo exige, y el select ni lo ofrece.
+    offered = ("Human",) if (member or {}).get("owner") else TYPES
     options = "".join(f'<option value="{t}"{" selected" if (m.get("type") or "Human") == t else ""}>{t}</option>'
-                      for t in TYPES)
+                      for t in offered)
     owner_note = f'<p class="quiet">{th("web.roster.owner_note")}</p>' if (member or {}).get("owner") else ""
     tg_value = str(m.get("telegram") or "")
     tg_field = (f'''<label for="telegram">Telegram <span class="opt">{th('web.roster.optional')}</span></label>

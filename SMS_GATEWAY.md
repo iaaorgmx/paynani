@@ -1052,6 +1052,15 @@ tipo nuevo (sección 10):
   así que una fila sólo con Telegram se puede editar), y PaynaniApp 0.11 sigue igual;
   con `""`, la borra. Se guarda normalizado: el id sin ceros adelante y el
   `@usuario` en minúsculas.
+- `type` es `Human`, `AI Agent`, `Company` o `Service` (PRD #781, desde 0.27.0), sin
+  distinguir mayúsculas; se guarda con esa ortografía. La fila del dueño sólo puede ser
+  `Human`.
+- `types` (opcional, PRD #781, Metis[Q276]) es la lista de tipos que ofrece la app, por
+  ejemplo `["Human", "AI Agent", "Company", "Service"]`. Una app que no la manda
+  (PaynaniApp-Agentic y PaynaniWebMT anteriores a #781) muestra un `Company` o `Service`
+  como `Human` y lo devuelve así; sin `types`, esa fila **conserva su tipo** cuando
+  llega `Human` o vacío. Para cambiar un `Company` o `Service` a `Human`, la app manda
+  `types` con los cuatro.
 - **Validación** (R-3); la primera que falla responde `invalid` con `field` y `reason`:
 
 | `field` | `reason` | Cuándo |
@@ -1061,6 +1070,7 @@ tipo nuevo (sección 10):
 | `phones` | `phone_e164` | Un número no está en E.164 (`^\+[1-9][0-9]{7,14}$`) |
 | `telegram` | `telegram` | No es un id de Telegram ni un `@usuario` válido (`roster.telegram_value`) |
 | `email` | `no_channel` | Sin correo, sin teléfono y sin Telegram |
+| `email` | `notifier` | El correo es de un notifier (`notifications@github.com` o uno declarado en `## Notifiers`), en un alta o al cambiar el correo de una fila (#784) |
 | `email` | `duplicate_email` | Otra fila de ese roster ya tiene ese correo (sin distinguir mayúsculas) |
 | `phones` | `duplicate_phone` | Otra fila de ese roster ya tiene ese número |
 | `telegram` | `duplicate_telegram` | Otra fila ya tiene ese id o `@usuario` (normalizado). El detalle no dice el valor |

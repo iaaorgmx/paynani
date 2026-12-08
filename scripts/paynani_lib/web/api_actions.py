@@ -354,8 +354,12 @@ def roster_member(call: Call) -> dict:
 
 
 def roster_save(call: Call, member: dict) -> dict:
+    # PRD #781 (Metis[Q276]): `types` es la lista de tipos que ofrece la app. Una que
+    # no la manda no puede convertir un Company o Service en Human (sms/roster_api).
+    types = call.params.get("types")
+    extra = {"types": [str(t) for t in types]} if isinstance(types, list) else {}
     return call.roster("roster.save", account=_account_value(call.text("account").strip()),
-                       row=call.number("row"), member=member, etag=call.text("etag"))
+                       row=call.number("row"), member=member, etag=call.text("etag"), **extra)
 
 
 def save_roster_contact(call: Call) -> dict:

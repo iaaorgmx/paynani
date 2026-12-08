@@ -355,6 +355,13 @@ def _row(rows, row) -> tuple[int, list]:
     return rows[row - 1]
 
 
+def _refuse_notifier(text: str, email: str) -> None:
+    """Una dirección de notifier no va como contacto (#784): ver roster.notifier_addresses."""
+    norm = roster_mod.normalise(email)
+    if norm and norm in roster_mod.notifier_addresses(text):
+        _fail("email", "notifier", f"{email} es un notifier: quien escribe lo dice su header, no la dirección")
+
+
 def save_text(text: str, row, member: dict) -> tuple[str, int, dict]:
     """
     `(new_text, row, cleaned)` para un alta (`row` None) o la edición de `row`.
@@ -377,6 +384,7 @@ def save_text(text: str, row, member: dict) -> tuple[str, int, dict]:
     lines = text.splitlines()
     if row is None:
         clean = validate(member, cols, current, owner=False)
+        _refuse_notifier(text, clean["email"])
         insert_at = (rows[-1][0] if rows else header_idx + 1) + 1
         lines.insert(insert_at, _render(header_fields, clean))
         return _join(lines, text), len(rows) + 1, clean
@@ -384,6 +392,10 @@ def save_text(text: str, row, member: dict) -> tuple[str, int, dict]:
     others = [m for m in current if m["row"] != row]
     kept = current[row - 1]["telegram"] if isinstance(member, dict) and "telegram" not in member else ""
     clean = validate(member, cols, others, owner=current[row - 1]["owner"], kept_telegram=kept)
+    if roster_mod.normalise(clean["email"]) != roster_mod.normalise(current[row - 1]["email"]):
+        # Una fila vieja que ya tiene esa dirección se puede seguir editando; sólo se
+        # rechaza ponerla de nuevo.
+        _refuse_notifier(text, clean["email"])
     lines[line_idx] = _render(header_fields, clean, fields)
     return _join(lines, text), row, clean
 
