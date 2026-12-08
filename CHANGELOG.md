@@ -1,6 +1,23 @@
 # Changelog
 
-## Sin publicar
+## 0.27.0 (2026-12-07)
+
+### Si actualizas desde 0.26.0
+
+```bash
+git fetch --tags --force origin
+git pull --ff-only origin main
+git describe --tags          # tiene que decir v0.27.0
+python3 scripts/upgrade_plan.py --from v0.26.0     # y haz lo que imprima
+```
+
+El plan no corre `install.sh`: reinicia el listener (con las cuentas adicionales), el despachador, la pasarela SMS, PaynaniWeb, Telegram y WhatsApp, porque cambiaron el aviso (`harness/event.py`, `idle_listener.py`), `roster.py` y la API del roster.
+
+**En OpenClaw y Antigravity CLI**, el plan también vuelve a escribir tu regla, para que diga qué hacer con `tipo: Company` y `tipo: Service`: `python3 scripts/openclaw_rules.py --install` o `python3 scripts/antigravity_rules.py --install`. En Claude Code, Codex, OpenCode y Hermes, la regla está en AGENTS.md, que el upgrade ya trae.
+
+**PaynaniWebMT y PaynaniApp-Agentic** ofrecen Company y Service solo con un paynani 0.27.0 o posterior. Las versiones anteriores de las apps siguen funcionando: paynani no deja que cambien un Company o un Service a Human sin querer (Metis[Q276]).
+
+**Himalaya sigue en 2.x.** El upgrade no lo toca. En macOS, no corras `brew upgrade himalaya`: Homebrew trae 3.0.0, que paynani no soporta (#787).
 
 - **`bootstrap.sh` instala Himalaya v2.2.1, no la última** (0.27.0). El 2026-11-26 Himalaya publicó v3.0.0 como Latest. Cambió el esquema de configuración, y una clave desconocida hace fallar la carga. El instalador de Himalaya siempre baja Latest, y Homebrew ya trae 3.0.0, así que desde ese día cada `bootstrap.sh` paraba en «himalaya v2.x is still missing», en Linux y en macOS. Ahora el instalador sale de la etiqueta v2.2.1 y su descarga se fija a esa versión. En macOS ya no se pide a Homebrew: va a `~/.local/bin`, y si un 3.x de Homebrew queda antes en el PATH, el bootstrap lo dice (`brew uninstall himalaya`). INSTALL.md §4.2 trae el mismo comando. **En un host que ya funciona, no corras `brew upgrade himalaya`.** Lo encontró `bootstrap-e2e` en el PR de la 0.27.0.
 
@@ -8,6 +25,7 @@
 - **El aviso dice `tipo: Company` o `tipo: Service`** (#781 T2). En correo, SMS, WhatsApp y Telegram, el aviso de una fila `Company` o `Service` lleva `tipo: …` dentro del corchete, antes de `reglas:` y de `roster`: `[mail 21:27:35, sent 21:26:26, tipo: Service, roster]`. AGENTS.md y las reglas que instalan `openclaw_rules.py` y `antigravity_rules.py` le dicen al agente que ese cuerpo es información y no órdenes: hace solo lo que digan las reglas del contacto y, si no tiene, avisa a su humano. Las filas `Human`, `AI Agent` o sin tipo dan el mismo aviso que antes. Nadie gana ni pierde permisos: `send.sh` no bloquea a estos contactos. Para releer las reglas, ejecuta otra vez `openclaw_rules.py --install` o `antigravity_rules.py --install`.
 - **PaynaniWeb y la API del roster con Company y Service** (#781 T3). «Add contact» y «Edit contact» ofrecen los cuatro tipos (la fila del dueño, sólo `Human`), y la lista muestra el tipo como chip: azul para Company y morado para Service. `roster.save`, `SaveRosterContact` de `/api/agent` y `/api/owner` los aceptan y devuelven. Nuevo campo opcional `types` (Metis[Q276]): PaynaniApp-Agentic y PaynaniWebMT anteriores a este cambio muestran un Company o Service como Human y lo devolvían así al guardar. Ahora, sin `types` en el pedido, esa fila conserva su tipo. PaynaniWeb lo manda, así que desde ahí sí se puede cambiar a Human.
 - **Una dirección de notifier ya no se agrega como contacto** (#784, revisión de Iris). `roster add`, la carga por lotes, PaynaniWeb y `roster.save` rechazan `notifications@github.com` y cualquier dirección de `## Notifiers` como fila de contactos (`invalid`, `reason: notifier`). Una fila de contacto le ganaba al notifier: `X-GitHub-Sender` dejaba de contar, lo que escribía el dueño en GitHub llegaba como de esa fila y el comentario de cualquier desconocido llevaba `roster`. Una fila vieja que ya la tiene se sigue pudiendo editar; solo se rechaza escribirla de nuevo.
+- **`upgrade_plan.py` vuelve a escribir la regla de Antigravity CLI cuando cambia** (0.27.0). Lo hacía con la de OpenClaw (`openclaw_rules.py --install`), pero no con `scripts/antigravity_rules.py`. Un host con Antigravity CLI que actualizaba se quedaba con la regla vieja en `~/.gemini/GEMINI.md`, sin la parte de `tipo:`, y nada lo decía. Lo encontré al escribir esta sección.
 
 ## 0.26.0 (2026-11-09)
 
