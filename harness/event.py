@@ -512,7 +512,7 @@ def _sender(e164, raw, name):
 
 def sms_event(*, device_id, message_id, e164, raw_sender, sender_name, text, sent_at,
               roster_match, local_time, observed_at=None, rules=None, api_reply=None, api_optout=None,
-              catch_all=None):
+              catch_all=None, contact_type=None):
     """
     Un SMS recibido, con el mismo sobre que un correo. El texto completo NO va
     aquí: vive en state/sms/inbox/ y se ve con `paynani event show --body`,
@@ -533,7 +533,7 @@ def sms_event(*, device_id, message_id, e164, raw_sender, sender_name, text, sen
         # Las reglas del contacto (#409 A-1) dentro del corchete, como en el correo: el
         # texto del SMS no puede escribir ahí. Antes de `roster`, para que la línea siga
         # teniendo `, roster]` (#423).
-        note = f", {_rules_tag(rules)}" if rules else ""
+        note = type_note(contact_type) + (f", {_rules_tag(rules)}" if rules else "")
         line = f"[sms {local_time}{note}{api}, roster] {who}: {safe_excerpt(text)}"
     elif catch_all and catch_all.get("status") == "active":
         # Catch-All (PRD #535 FR-13): el extracto, limpio igual que el del roster, y una
@@ -614,6 +614,20 @@ def _rules_tag(rules):
     return f"{label}: {rules['file']}"
 
 
+# Los tipos del roster que no son una persona ni un agente (PRD #781 FR-6). Su aviso lo
+# dice dentro del corchete, antes de `reglas:` y de `roster`: el texto del mensaje no
+# puede escribir ahí, y la línea sigue terminando en `, roster]`. Human, AI Agent o sin
+# tipo no cambian la línea. Copia de roster.ROSTER_TYPES, sin importar scripts/ aquí.
+NOTICE_TYPES = ("Company", "Service")
+
+
+def type_note(contact_type):
+    """`, tipo: Company` o `, tipo: Service`; "" para cualquier otro tipo."""
+    wanted = str(contact_type or "").strip().lower()
+    canon = next((t for t in NOTICE_TYPES if t.lower() == wanted), None)
+    return f", tipo: {canon}" if canon else ""
+
+
 # --- WhatsApp (PRD #550, WHATSAPP_BRIDGE.md) ---------------------------------
 
 WHATSAPP_RECEIVED = "whatsapp.received"
@@ -652,7 +666,7 @@ def whatsapp_kind_label(kind, *, seconds=None, voice_note=False, filename=None, 
 
 def whatsapp_event(*, account, message_hash, e164, lid, sender_name, kind, text, media_label,
                    sent_at, roster_match, local_time, observed_at=None, rules=None, catch_all=None,
-                   reply_excerpt=None):
+                   reply_excerpt=None, contact_type=None):
     """
     Un mensaje directo de WhatsApp (FR-11, FR-14), con el mismo sobre que un SMS. El
     texto y el archivo no van aquí: viven en state/whatsapp/inbox/ y media/, y salen con
@@ -665,7 +679,7 @@ def whatsapp_event(*, account, message_hash, e164, lid, sender_name, kind, text,
         who += f" (respondiendo a «{safe_excerpt(reply_excerpt, 40)}»)"
     excerpt = " ".join(p for p in (media_label, safe_excerpt(text or "")) if p)
     if roster_match:
-        note = f", {_rules_tag(rules)}" if rules else ""
+        note = type_note(contact_type) + (f", {_rules_tag(rules)}" if rules else "")
         line = f"[whatsapp {local_time}{note}, roster] {who}: {excerpt}"
     elif catch_all and catch_all.get("status") == "active":
         line = f"[whatsapp {local_time}, catch-all: {catch_all['file']}] {who}: {excerpt}"
@@ -832,7 +846,7 @@ def telegram_kind_label(kind, *, filename=None, show_name=True):
 
 def telegram_event(*, account, ref, digest, sender_name, kind, text, media_label, sent_at,
                    roster_match, local_time, observed_at=None, rules=None, catch_all=None,
-                   edits=None, reply_excerpt=None):
+                   edits=None, reply_excerpt=None, contact_type=None):
     """
     Un mensaje privado de Telegram (PRD #609 FR-16), o su edición si `edits` es la
     referencia del original (FR-16a). `event_id` es la referencia opaca `tg:…` (FR-5):
@@ -849,7 +863,7 @@ def telegram_event(*, account, ref, digest, sender_name, kind, text, media_label
         verb += f" (respondiendo a «{safe_excerpt(reply_excerpt, 40)}»)"
     excerpt = " ".join(p for p in (media_label, safe_excerpt(text or "")) if p)
     if roster_match:
-        note = f", {_rules_tag(rules)}" if rules else ""
+        note = type_note(contact_type) + (f", {_rules_tag(rules)}" if rules else "")
         line = f"[telegram {local_time}{note}, roster] {who}{verb}: {excerpt}"
     elif catch_all and catch_all.get("status") == "active":
         line = f"[telegram {local_time}, catch-all: {catch_all['file']}] {who}{verb}: {excerpt}"

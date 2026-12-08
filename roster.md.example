@@ -28,6 +28,12 @@
 # a row is exactly as authorised whether it says Human, AI Agent, Company,
 # Service, or nothing.
 #
+# Company and Service rows (#781) are for a company's general address or a
+# subscription service's (ChatGPT, Netflix). Never put a notifier's address
+# here, such as notifications@github.com: a contact row wins over the notifier,
+# so the X-GitHub-Sender header would no longer say who wrote, and every GitHub
+# user's comment would count as that row's.
+#
 # Phone numbers, for the SMS gateway (SMS_GATEWAY.md). To let a contact reach the
 # agent by text message, add a `Phone` column to the table below and put their
 # number in E.164, with the `+` and the country code: +525511112222. Several

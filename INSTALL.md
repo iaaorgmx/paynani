@@ -1250,7 +1250,8 @@ each one instructions for the agent, plus general ones for everybody.
   cannot go out, `scripts/healthcheck.py` warns for 24 h.
 - **What the agent sees:** a roster notice names the rules to read inside its first
   bracket, as `[mail …, reglas: rules/<id>.md, roster]`, and AGENTS.md says how to
-  apply them. `reply: never` per channel is enforced by `send.sh` and `paynani sms
+  apply them. A `Company` or `Service` row adds `tipo: …` before them (PRD #781),
+  and AGENTS.md tells the agent to read that body as information. `reply: never` per channel is enforced by `send.sh` and `paynani sms
   send` (exit 2); `--override` with `--override-by` is logged in
   `state/reply_overrides.jsonl`.
 - **Editing by hand** works too: keep the YAML header valid. A broken header shows up

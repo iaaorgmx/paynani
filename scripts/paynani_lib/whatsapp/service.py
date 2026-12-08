@@ -251,6 +251,17 @@ class WhatsAppService:
         member = next((m for m in members if e164 in m["phones"]), None)
         return rules_mod.notice(member["rules"] if member else None, self.rules_root)
 
+    def _member_type(self, e164: str) -> str:
+        """El tipo de la fila del roster con ese número, para `tipo:` en el aviso (PRD #781 FR-6)."""
+        from paynani_lib import roster_edit
+
+        try:
+            _, members = roster_edit.members(self.roster_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError):
+            return ""
+        member = next((m for m in members if e164 in m["phones"]), None)
+        return member["type"] if member else ""
+
     def _catch_all(self) -> dict | None:
         from paynani_lib import rules as rules_mod
 
@@ -320,7 +331,8 @@ class WhatsAppService:
             account=account, message_hash=mhash, e164=e164, lid=lid, sender_name=name, kind=kind,
             text=text if visible else "", media_label=label if visible else "", sent_at=str(msg.get("sent_at") or ""),
             roster_match=in_roster, local_time=time.strftime("%H:%M:%S"), rules=rules_note, catch_all=catch,
-            reply_excerpt=(reply or {}).get("excerpt") if visible else None)
+            reply_excerpt=(reply or {}).get("excerpt") if visible else None,
+            contact_type=self._member_type(e164) if in_roster else None)
         data = {"type": "whatsapp.received", "account_me": me, "chat": chat, "key_id": key_id,
                 "from_e164": e164, "lid": lid, "push_name": msg.get("push_name"), "kind": kind,
                 "text": text, "media": media, "sent_at": msg.get("sent_at"), "received_at": now_utc(),
