@@ -110,7 +110,13 @@ readonly EX_NOT_ROOT=4
 REPO_URL=${BOOTSTRAP_REPO_URL:-https://github.com/iaaorgmx/paynani.git}
 OS_RELEASE=${BOOTSTRAP_OS_RELEASE:-/etc/os-release}
 GETFACL=${BOOTSTRAP_GETFACL:-getfacl}
-HIMALAYA_INSTALLER=https://raw.githubusercontent.com/pimalaya/himalaya/master/install.sh
+# Himalaya is pinned (0.27.0): v3.0.0 became the Latest release on 2026-11-26 with a
+# new config schema and no `smtp send`, and the upstream installer always downloads
+# Latest. The installer comes from the same tag, and its one "latest" URL is
+# rewritten to that tag; the version check after it catches any other drift.
+HIMALAYA_VERSION=v2.2.1
+HIMALAYA_INSTALLER=https://raw.githubusercontent.com/pimalaya/himalaya/$HIMALAYA_VERSION/install.sh
+HIMALAYA_PIN="sed 's#/releases/latest/download/#/releases/download/$HIMALAYA_VERSION/#'"
 
 # The runtime names, in the order of HARNESS_ROOTS in harness/paths.py.
 RUNTIMES=(openclaw hermes claudecode codex opencode antigravity)
@@ -307,10 +313,10 @@ himalaya_major() {
 if [[ "$(himalaya_major)" == 2 ]]; then
     say "himalaya v2.x already present"
 else
-    say "installing himalaya v2.x into $home/.local"
-    run_user env "PREFIX=$home/.local" sh -c "curl -sSL $HIMALAYA_INSTALLER | sh"
+    say "installing himalaya $HIMALAYA_VERSION into $home/.local"
+    run_user env "PREFIX=$home/.local" sh -c "curl -fsSL $HIMALAYA_INSTALLER | $HIMALAYA_PIN | sh"
     if [[ $dry_run -eq 0 && "$(himalaya_major)" != 2 ]]; then
-        die "$EX_STEP" "himalaya v2.x is still missing after the installer ran (INSTALL.md section 4.2)"
+        die "$EX_STEP" "himalaya v2.x is still missing after the installer ran; a himalaya 3.x earlier in PATH (Homebrew, cargo) wins over ~/.local/bin, remove it (INSTALL.md section 4.2)"
     fi
 fi
 
