@@ -300,6 +300,9 @@ body.web-shell {
 .web-shell .estado { font-size: .75rem; padding: .1rem .45rem; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); color: var(--quiet); white-space: nowrap; }
 .web-shell .estado-replied { background: var(--ok-bg); border-color: var(--ok-line); color: var(--ok-ink); }
 .web-shell .estado-handled, .web-shell .estado-closed { color: var(--ink); }
+/* Tipo de contacto en el roster (PRD #781 FR-10): Human y AI Agent con el chip neutro. */
+.web-shell .tipo-company { background: var(--company-bg); border-color: var(--company-line); color: var(--company-ink); }
+.web-shell .tipo-service { background: var(--service-bg); border-color: var(--service-line); color: var(--service-ink); }
 .web-shell .estado-observed, .web-shell .estado-dispatched, .web-shell .estado-presented { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn-ink); }
 .web-shell .mas { margin-top: 1.25rem; }
 /* #680: mientras hilo.js trae los mensajes anteriores. */

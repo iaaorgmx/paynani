@@ -192,6 +192,46 @@ async def main():
                            "member": {"name": "Julián Flores", "email": "julian@example.com", "type": "AI Agent",
                                       "github": "julianflores", "phones": ["+525511112222"]}})
     check("el dueño no deja de ser Human", ("invalid", "owner_type"), (owner.get("code"), owner.get("reason")))
+    owner_co = await ask(ws, {"type": "roster.save", "id": qid(), "account": None, "etag": etag, "row": 1,
+                              "member": {"name": "Julián Flores", "email": "julian@example.com", "type": "Company",
+                                         "github": "julianflores", "phones": ["+525511112222"]}})
+    check("#781: el dueño tampoco puede ser Company", ("invalid", "owner_type"),
+          (owner_co.get("code"), owner_co.get("reason")))
+    robot = await ask(ws, {"type": "roster.save", "id": qid(), "account": None, "etag": etag, "row": None,
+                           "member": {"name": "X", "email": "x@example.com", "type": "Robot", "github": "", "phones": []}})
+    check("#781: un tipo que no existe -> invalid type", ("invalid", "type"), (robot.get("code"), robot.get("field")))
+
+    # --- #781 FR-11: Company y Service por la API, en forma canónica ---
+    svc = await ask(ws, {"type": "roster.save", "id": qid(), "account": None, "etag": etag, "row": None,
+                         "member": {"name": "GitHub", "email": "notifications@github.com", "type": "service",
+                                    "github": "", "phones": []}})
+    added = [m for m in (svc.get("data") or {}).get("members", []) if m["email"] == "notifications@github.com"]
+    check("#781: alta de un Service por la API, guardado como Service", (True, ["Service"]),
+          (svc.get("ok"), [m["type"] for m in added]))
+    # Metis[Q276]: una app vieja (sin `types`) devuelve el Service como Human; la fila lo conserva.
+    gh = {"name": "GitHub notif", "email": "notifications@github.com", "type": "Human", "github": "", "phones": []}
+    old = await ask(ws, {"type": "roster.save", "id": qid(), "account": None, "etag": svc["data"]["etag"],
+                         "row": added[0]["row"], "member": gh})
+    kept = [m for m in old["data"]["members"] if m["row"] == added[0]["row"]][0]
+    check("#781 Q276: sin `types`, Human no pisa a un Service (y el nombre sí cambia)", ("Service", "GitHub notif"),
+          (kept["type"], kept["name"]))
+    old_ai = await ask(ws, {"type": "roster.save", "id": qid(), "account": None, "etag": old["data"]["etag"],
+                            "row": added[0]["row"], "member": {**gh, "type": "AI Agent"}})
+    check("#781 Q276: sin `types`, AI Agent sí lo cambia (fue una elección)", "AI Agent",
+          [m for m in old_ai["data"]["members"] if m["row"] == added[0]["row"]][0]["type"])
+    back = await ask(ws, {"type": "roster.save", "id": qid(), "account": None, "etag": old_ai["data"]["etag"],
+                          "row": added[0]["row"], "member": {**gh, "type": "Service"}})
+    new = await ask(ws, {"type": "roster.save", "id": qid(), "account": None, "etag": back["data"]["etag"],
+                         "row": added[0]["row"], "member": gh, "types": ["Human", "AI Agent", "Company", "Service"]})
+    check("#781 Q276: con `types`, Service -> Human sí se guarda", "Human",
+          [m for m in new["data"]["members"] if m["row"] == added[0]["row"]][0]["type"])
+    svc = new
+    gone = await ask(ws, {"type": "roster.delete", "id": qid(), "account": None, "etag": svc["data"]["etag"],
+                          "row": added[0]["row"]})
+    check("#781: y se puede quitar", True, gone.get("ok"))
+    for thread in service.notify_threads:
+        thread.join(5)
+    etag = gone["data"]["etag"]
 
     # --- edición ---
     edit = await ask(ws, {"type": "roster.save", "id": qid(), "account": None, "etag": etag, "row": 2,

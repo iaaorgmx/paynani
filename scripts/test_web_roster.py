@@ -176,6 +176,31 @@ check("el nombre cambió en el archivo", True, "Iris Claude" in roster.read_text
 wait_notices()
 check("el correo dice qué cambió", True, "edición" in sent[-1][1] and "Cambió: name" in sent[-1][2])
 
+# --- #781: Company y Service ------------------------------------------------------------------------
+status, _, page = get("/roster/editar?cuenta=main")
+check("#781 FR-9: el alta ofrece los cuatro tipos", True,
+      all(f'<option value="{t}"' in page for t in ("Human", "AI Agent", "Company", "Service")))
+status, _, page = get("/roster/editar?cuenta=main&fila=1")
+check("#781 FR-2: la fila del dueño sólo ofrece Human", (True, False, False),
+      ('<option value="Human"' in page, '<option value="Company"' in page, '<option value="Service"' in page))
+status, _, page = get("/roster/editar?cuenta=main")
+status, hdrs, _ = post("/roster/guardar", csrf=csrf, cuenta="main", fila="", etag=hidden(page, "etag"), name="Netflix",
+                       email="info@netflix.example", type="Service", github="", phones="")
+check("#781: alta de un Service -> 303", 303, status)
+check("#781: guardado con su tipo", True, "| Netflix | info@netflix.example | Service |" in roster.read_text(encoding="utf-8"))
+wait_notices()
+status, _, page = get("/roster?cuenta=main")
+check("#781 FR-10: la lista muestra el chip de Service con su color", True,
+      '<span class="estado tipo-service">Service</span>' in page)
+check("#781 FR-10: y el de AI Agent, neutro", True, '<span class="estado tipo-ai-agent">AI Agent</span>' in page)
+nf_row = re.search(r'Netflix</b>.*?/roster/editar\?cuenta=main&amp;fila=(\d+)', page, re.S).group(1)
+status, _, page = get(f"/roster/editar?cuenta=main&fila={nf_row}")
+status, _, _ = post("/roster/guardar", csrf=csrf, cuenta="main", fila=nf_row, etag=hidden(page, "etag"), name="Netflix",
+                    email="info@netflix.example", type="Human", github="", phones="")
+check("#781 Q276: la web sí cambia un Service a Human (manda `types`)", (303, True),
+      (status, "| Netflix | info@netflix.example | Human |" in roster.read_text(encoding="utf-8")))
+wait_notices()
+
 # --- quitar -----------------------------------------------------------------------------------------
 status, _, _ = get("/roster/quitar?cuenta=main&fila=1")
 check("quitar al dueño ni siquiera se ofrece: 403", 403, status)

@@ -409,6 +409,21 @@ curl -sS https://<gateway>/api/owner -H 'Authorization: Bearer pw_…' -H 'Conte
   -d '{"action": "SaveCatchAll", "channel": "whatsapp", "enabled": true, "text": "Avísame de los códigos.", "etag": "…"}'
 ```
 
+### `SaveRosterContact` y los tipos Company y Service (PRD #781)
+
+`type` acepta `Human`, `AI Agent`, `Company` y `Service` desde paynani 0.27.0. Una app
+que los ofrece manda también `types`, la lista de tipos de su select:
+
+```json
+{"action": "SaveRosterContact", "row": 4, "name": "Netflix", "email": "info@netflix.example",
+ "type": "Human", "types": ["Human", "AI Agent", "Company", "Service"], "etag": "…"}
+```
+
+Sin `types`, un contacto `Company` o `Service` que llega como `Human` (o sin tipo)
+conserva su tipo: así una versión anterior de la app no lo cambia sin querer al guardar
+otro campo (`SMS_GATEWAY.md` §11, `roster.save`). Para saber si el paynani conectado
+acepta los tipos nuevos, la app mira su versión (≥ 0.27.0).
+
 ### `SaveRosterContact` y la columna Telegram
 
 Además de lo de `/api/agent`, acepta `telegram`, el campo «Telegram» del formulario de

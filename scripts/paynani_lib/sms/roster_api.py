@@ -78,6 +78,20 @@ def sees_telegram_id(device_id: str) -> bool:
     return from_web(device_id) or from_owner(device_id)
 
 
+NEW_TYPES = ("Company", "Service")   # PRD #781
+
+
+def knows_new_types(msg: dict) -> bool:
+    """
+    Si el pedido `roster.save` dice que la app conoce Company y Service (PRD #781,
+    Metis[Q276]): `"types"` con la lista de tipos que ofrece. Sin ella (PaynaniApp-Agentic
+    y PaynaniWebMT anteriores a #781), un Company o Service que llega como Human conserva
+    su tipo.
+    """
+    known = msg.get("types")
+    return isinstance(known, list) and all(t in known for t in NEW_TYPES)
+
+
 def _now_iso() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
@@ -242,6 +256,7 @@ class RosterService:
             raise EditError("missing_field", field="member", detail="falta member")
         before: dict = {}
         web = sees_telegram_id(device_id)
+        knows_types = knows_new_types(msg)
 
         def transform(text):
             nonlocal before
@@ -262,6 +277,13 @@ class RosterService:
                 if not value and roster_mod.telegram_value(before.get("telegram", "")) is not None \
                         and roster_mod.telegram_value(before.get("telegram", ""))[0] == "id":
                     del asked["telegram"]
+            kept = roster_mod.canonical_type(str(before.get("type") or ""))
+            if not knows_types and kept in NEW_TYPES \
+                    and str(asked.get("type") or "").strip().lower() in ("", "human"):
+                # PRD #781 (Metis[Q276]): una app que no conoce Company ni Service muestra
+                # esa fila como Human y la devuelve así al guardar. Sin `types` en el
+                # pedido, la fila conserva su tipo en vez de perderlo sin aviso.
+                asked["type"] = kept
             new_text, saved_row, clean = roster_edit.save_text(text, row, asked)
             if "telegram" not in clean:
                 # Sin `telegram` en el pedido la fila conserva el suyo (PRD #609): el aviso

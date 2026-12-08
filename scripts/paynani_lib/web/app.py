@@ -2763,7 +2763,8 @@ def make_handler(ctx: Context):
                 # campo; vacío la borra. Sin el campo, la fila conserva la suya.
                 if "telegram" in post:
                     member["telegram"] = post.get("telegram", "").strip()[:64]
-                res = self._rq("roster.save", account=account, row=row, member=member, etag=post.get("etag", ""))
+                res = self._rq("roster.save", account=account, row=row, member=member, etag=post.get("etag", ""),
+                               types=list(roster_pages.TYPES))   # PRD #781: su select ofrece los cuatro
                 if res["type"] == "result":
                     self._redirect(back + "&ok=saved")
                     return

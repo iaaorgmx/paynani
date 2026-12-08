@@ -1052,6 +1052,15 @@ tipo nuevo (sección 10):
   así que una fila sólo con Telegram se puede editar), y PaynaniApp 0.11 sigue igual;
   con `""`, la borra. Se guarda normalizado: el id sin ceros adelante y el
   `@usuario` en minúsculas.
+- `type` es `Human`, `AI Agent`, `Company` o `Service` (PRD #781, desde 0.27.0), sin
+  distinguir mayúsculas; se guarda con esa ortografía. La fila del dueño sólo puede ser
+  `Human`.
+- `types` (opcional, PRD #781, Metis[Q276]) es la lista de tipos que ofrece la app, por
+  ejemplo `["Human", "AI Agent", "Company", "Service"]`. Una app que no la manda
+  (PaynaniApp-Agentic y PaynaniWebMT anteriores a #781) muestra un `Company` o `Service`
+  como `Human` y lo devuelve así; sin `types`, esa fila **conserva su tipo** cuando
+  llega `Human` o vacío. Para cambiar un `Company` o `Service` a `Human`, la app manda
+  `types` con los cuatro.
 - **Validación** (R-3); la primera que falla responde `invalid` con `field` y `reason`:
 
 | `field` | `reason` | Cuándo |

@@ -275,6 +275,16 @@ status, body = api("SaveRosterContact", row=row["row"], telegram=["x"], etag=eta
 check("…telegram que no es texto: invalid_parameter", (400, "telegram"), (status, body.get("field")))
 status, body = api("SaveRosterContact", row=row["row"], telegram="", etag=beto_now()[1], **contact)
 check("…vacío lo borra, también un id", (200, ""), (status, beto_now()[0].get("telegram")))
+
+# PRD #781: Company y Service por /api/owner, y `types` (Metis[Q276]).
+ALL_TYPES = ["Human", "AI Agent", "Company", "Service"]
+status, body = api("SaveRosterContact", row=row["row"], etag=beto_now()[1], **dict(contact, type="Company"))
+check("#781: SaveRosterContact guarda Company", (200, "Company"), (status, beto_now()[0].get("type")))
+status, body = api("SaveRosterContact", row=row["row"], etag=beto_now()[1], **contact)
+check("#781 Q276: sin `types`, un Human no pisa a Company (PaynaniWebMT viejo)", (200, "Company"),
+      (status, beto_now()[0].get("type")))
+status, body = api("SaveRosterContact", row=row["row"], etag=beto_now()[1], types=ALL_TYPES, **contact)
+check("#781 Q276: con `types`, Company -> Human", (200, "Human"), (status, beto_now()[0].get("type")))
 changes = [json.loads(line) for line in (state / roster_api.CHANGES_LOG).read_text(encoding="utf-8").splitlines() if line.strip()]
 devices = {c["device_id"].split(":")[0] for c in changes if c.get("device_id")}
 check("el registro de cambios del roster dice que fue una app del dueño, no un token de agente", {"owner"}, devices)

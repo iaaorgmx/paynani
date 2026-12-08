@@ -12,6 +12,9 @@
   --ok-bg:   #edf6f0;  --ok-line:   #b6d8c4;  --ok-ink:   #1d5334;
   --bad-bg:  #fdf0ee;  --bad-line:  #eebcb3;  --bad-ink:  #8a2c1c;
   --warn-bg: #fdf6e8;  --warn-line: #e8d5a3;  --warn-ink: #7a5a12;
+  /* Chips de tipo del roster (PRD #781 FR-10) */
+  --company-bg: #eaf1fb;  --company-line: #b3c9ea;  --company-ink: #1f4a85;
+  --service-bg: #f3edfa;  --service-line: #cdb8e6;  --service-ink: #5a2f8a;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -25,6 +28,8 @@
     --ok-bg:   #16261d;  --ok-line:   #2e5741;  --ok-ink:   #9adcb6;
     --bad-bg:  #2a1a17;  --bad-line:  #5e3229;  --bad-ink:  #f0a898;
     --warn-bg: #262015;  --warn-line: #574a2b;  --warn-ink: #e2c583;
+    --company-bg: #17202d;  --company-line: #2f4a6e;  --company-ink: #a9c6ef;
+    --service-bg: #221a2c;  --service-line: #4c3566;  --service-ink: #cfb3ef;
   }
 }
 
