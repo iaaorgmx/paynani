@@ -26,6 +26,9 @@
 /whatsapp.env
 # The Telegram bot token and settings (paynani_lib/telegram/config.py): a secret, never tracked.
 /telegram.env
+# The lock telegram/setup.py takes beside telegram.env. It stays, empty: deleting a
+# flock file lets a waiting process write telegram.env alongside a new one (Iris).
+/.telegram-setup.lock
 
 # The two Hermes route secrets. Anchored so HERMES.md, harness/adapters/hermes.py
 # and examples/hermes-routes.yaml stay tracked.
