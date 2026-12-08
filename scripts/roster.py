@@ -467,6 +467,11 @@ def add_contact(text: str, name: str, address: str, *, type_: str = "", github: 
         return False, f"{address!r} is not an email address"
     if norm in _addresses_from_text(text):
         return False, f"{address} is already on the roster"
+    # `roster add --type` used to write whatever it was given (#781): check it and
+    # store the canonical spelling, so `--type service` lands as `Service`.
+    if canonical_type(type_) is None:
+        return False, f"{type_!r}: {TYPE_ERROR}"
+    type_ = canonical_type(type_)
 
     header_idx, header_fields, last_idx = _contacts_table_bounds(text)
     if header_idx is None:
@@ -581,8 +586,23 @@ def validate_github_login(login: str) -> bool:
     return bool(re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?", login or ""))
 
 
+# The values the Type column accepts, in the canonical spelling written to the
+# file (#781 FR-1). `Company` is a company's general address and `Service` a
+# subscription service (ChatGPT, Netflix, GitHub); neither is a person or an agent.
+ROSTER_TYPES = ("Human", "AI Agent", "Company", "Service")
+TYPE_ERROR = "type must be Human, AI Agent, Company or Service"
+
+
+def canonical_type(type_: str) -> str | None:
+    """`type_` in its canonical spelling, "" for no type, or None if it is not a valid type."""
+    wanted = (type_ or "").strip()
+    if not wanted:
+        return ""
+    return next((t for t in ROSTER_TYPES if t.lower() == wanted.lower()), None)
+
+
 def validate_type(type_: str) -> bool:
-    return not type_ or type_ in {"Human", "AI Agent"}
+    return canonical_type(type_) is not None
 
 
 def batch_add_contacts(text: str, contacts: list[dict], *, migrate: bool = True) -> tuple[bool, str, list[str]]:
@@ -603,7 +623,8 @@ def batch_add_contacts(text: str, contacts: list[dict], *, migrate: bool = True)
         if norm in seen or norm in batch_seen:
             return False, text, [f"row {i}: {address} is duplicate"]
         if not validate_type(type_):
-            return False, text, [f"row {i}: type must be Human or AI Agent"]
+            return False, text, [f"row {i}: {TYPE_ERROR}"]
+        type_ = canonical_type(type_)
         if github and not validate_github_login(github):
             return False, text, [f"row {i}: invalid GitHub login {github!r}"]
         normalised_rows.append((i, name, address, type_, github))

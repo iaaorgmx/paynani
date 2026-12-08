@@ -1,5 +1,9 @@
 # Changelog
 
+## Sin publicar
+
+- **Roster: tipos `Company` y `Service`** (#781 T1, #780, Julian). La columna Type acepta `Human`, `AI Agent`, `Company` y `Service`. `Company` es el correo general de una compañía y `Service`, el de un servicio de suscripción (ChatGPT, Netflix, GitHub). Se guardan con esa ortografía aunque se escriban en minúsculas, y la fila del dueño sigue siendo `Human`. `scripts/paynani roster add --type` ahora rechaza un tipo que no existe; antes lo escribía tal cual.
+
 ## 0.26.0 (2026-11-09)
 
 ### Si actualizas desde 0.25.0

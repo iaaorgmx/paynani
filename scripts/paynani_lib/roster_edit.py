@@ -49,7 +49,7 @@ TEMPLATE = _REPO_ROOT / "roster.md.example"
 # canónico de roster.py. `address` es el nombre viejo de `Email`.
 COLUMN_NAMES = {"name": "Name", "email": "Email", "address": "Email", "type": "Type",
                 "github": "GitHub", "phone": "Phone", "rules": "Rules", "telegram": "Telegram"}
-TYPES = {"": "", "human": "Human", "ai agent": "AI Agent"}
+TYPES = {"": "", **{t.lower(): t for t in roster_mod.ROSTER_TYPES}}
 E164 = re.compile(r"^\+[1-9][0-9]{7,14}$")
 EMAIL = re.compile(r"^[^@\s|<>,;]+@[^@\s|<>,;]+\.[^@\s|<>,;]+$")
 NAME_MAX = 120
@@ -292,7 +292,7 @@ def validate(member: dict, cols: list[str], others: list[dict], *, owner: bool, 
                 _fail("telegram", "duplicate_telegram", f"ese Telegram ya es de {other['name'] or 'otra fila'}")
     type_raw = text("type")
     if type_raw.lower() not in TYPES:
-        _fail("type", "type", f"«{type_raw}» no es Human ni AI Agent")
+        _fail("type", "type", f"«{type_raw}» no es Human, AI Agent, Company ni Service")
     type_ = TYPES[type_raw.lower()]
     github = text("github")
     if github and not roster_mod.validate_github_login(github):

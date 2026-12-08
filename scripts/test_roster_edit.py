@@ -99,6 +99,17 @@ for label, member, expected in cases:
     check(f"validate: {label}", expected, error_of(re_.validate, member, cols, others, owner=False))
 check("validate: el dueño no deja de ser Human", ("invalid", "type", "owner_type"),
       error_of(re_.validate, {**good, "type": "AI Agent"}, cols, others, owner=True))
+# #781 FR-1 y FR-2: Company y Service, en su forma canónica; la fila del dueño sigue siendo Human.
+for raw, canon in (("company", "Company"), ("SERVICE", "Service"), ("Company", "Company"), ("Service", "Service")):
+    check(f"validate #781: «{raw}» se guarda como {canon}", canon,
+          re_.validate({**good, "type": raw}, cols, others, owner=False)["type"])
+for t in ("Company", "Service"):
+    check(f"validate #781: el dueño no puede ser {t}", ("invalid", "type", "owner_type"),
+          error_of(re_.validate, {**good, "type": t}, cols, others, owner=True))
+svc_text, svc_row, _ = re_.save_text(ROSTER, None, {"name": "GitHub", "email": "notifications@github.com",
+                                                    "type": "service", "github": "", "phones": []})
+check("alta #781: un Service queda escrito como Service", "Service", re_.members(svc_text)[1][svc_row - 1]["type"])
+check("alta #781: un Service no es el dueño", False, re_.members(svc_text)[1][svc_row - 1]["owner"])
 check("validate: teléfono sin columna Phone", ("invalid", "phones", "no_phone_column"),
       error_of(re_.validate, good, ["Name", "Email", "Type"], [], owner=False))
 check("validate: GitHub sin columna GitHub", ("invalid", "github", "no_github_column"),

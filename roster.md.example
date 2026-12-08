@@ -25,7 +25,8 @@
 # from an older roster keeps working exactly as it did.
 #
 # The Type column is informational. Being on this list is the whole permission:
-# a row is exactly as authorised whether it says Human, AI Agent, or nothing.
+# a row is exactly as authorised whether it says Human, AI Agent, Company,
+# Service, or nothing.
 #
 # Phone numbers, for the SMS gateway (SMS_GATEWAY.md). To let a contact reach the
 # agent by text message, add a `Phone` column to the table below and put their
