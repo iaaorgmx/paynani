@@ -381,6 +381,8 @@ body.web-shell {
 .web-shell .formulario input, .web-shell .formulario select, .web-shell .formulario textarea {
   font: inherit; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); width: 100%;
 }
+/* Un select con la flecha de .combo (app.css) deja lugar para ella, para que el texto no la pise. */
+.web-shell .formulario .combo select { padding-right: 2rem; cursor: pointer; }
 .web-shell .formulario textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; line-height: 1.5; min-height: 18rem; }
 .web-shell .formulario > button { margin-top: 1rem; align-self: flex-start; }
 .web-shell .formulario .botones { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
