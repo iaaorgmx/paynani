@@ -1,8 +1,9 @@
 // Puente de Baileys para paynani-whatsapp (WHATSAPP_BRIDGE.md, PRD #550 FR-2).
 //
 // Lo arranca el servicio como proceso hijo. Lee órdenes por stdin, contesta por
-// stdout, un JSON por línea, y su log va a stderr. No abre puertos ni sockets: la
-// única conexión es la de Baileys con WhatsApp.
+// stdout, un JSON por línea, y su log va a stderr. No abre puertos ni sockets: sus
+// conexiones son la de Baileys con WhatsApp y la consulta de la versión de WhatsApp
+// Web (currentWaVersion).
 
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -90,7 +91,45 @@ function wipeAuth() {
 
 // --- la conexión ------------------------------------------------------------
 
+// Versión de WhatsApp Web con la que se presenta el socket. La que trae Baileys
+// envejece: WhatsApp la rechaza con 405 «Connection Failure» y el puente queda en
+// connection_lost para siempre (pasó con 7.0.0-rc14, 2026-12). Se pide la actual
+// al conectar, con tope de tiempo, y se guarda unas horas; si no se consigue, se
+// usa la última conocida o, sin ninguna, la que trae Baileys.
+const WA_VERSION_TTL_MS = 6 * 60 * 60 * 1000;
+const WA_VERSION_TIMEOUT_MS = 8000;
+let waVersion = null;
+let waVersionAt = 0;
+
+async function currentWaVersion() {
+  if (waVersion && Date.now() - waVersionAt < WA_VERSION_TTL_MS) return waVersion;
+  if (typeof B.fetchLatestBaileysVersion !== 'function') return waVersion;
+  let timer;
+  const timeout = new Promise((resolve) => { timer = setTimeout(() => resolve(null), WA_VERSION_TIMEOUT_MS); });
+  try {
+    const r = await Promise.race([B.fetchLatestBaileysVersion(), timeout]);
+    if (r?.isLatest && Array.isArray(r.version) && r.version.length === 3) {
+      if (String(r.version) !== String(waVersion)) log(`versión de WhatsApp Web: ${r.version.join('.')}`);
+      waVersion = r.version;
+      waVersionAt = Date.now();
+    } else {
+      log('no se pudo consultar la versión actual de WhatsApp Web; se usa la última conocida o la de Baileys');
+    }
+  } catch (e) {
+    log(`versión de WhatsApp Web: ${e?.message || e}`);
+  } finally {
+    clearTimeout(timer);
+  }
+  return waVersion;
+}
+
+// Cada connect() toma un número. Si mientras espera (auth, versión: hasta 8 s) entra
+// otro connect() o un cierre, el primero no crea socket: si lo creara, quedaría vivo
+// sin que nadie lo cierre y escribiendo creds en un auth_dir ya borrado (Iris, #792).
+let connectSeq = 0;
+
 async function connect() {
+  const seq = ++connectSeq;
   clearTimeout(reconnectTimer);
   reconnectTimer = null;
   if (sock) {
@@ -99,7 +138,10 @@ async function connect() {
     sock = null;
   }
   const { state: auth, saveCreds } = await B.useMultiFileAuthState(cfg.auth_dir);
+  const version = await currentWaVersion();
+  if (seq !== connectSeq || closing) return; // otro connect() o un cierre ganó mientras esperaba
   const s = B.makeWASocket({
+    ...(version ? { version } : {}),
     auth,
     logger: makeLogger(log),
     browser: B.Browsers.ubuntu('Chrome'),
