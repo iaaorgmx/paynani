@@ -18,8 +18,12 @@ ningún número real.
   mensaje ni el nombre de un archivo (FR-6a, FR-10). Por eso el log de Baileys
   (`pino`) va en nivel `error` y sin objetos de mensaje, y el servicio corta cada
   línea de stderr a 1 KB.
-- El puente **no abre puertos ni sockets** locales (FR-2). La única conexión de red es
-  la de Baileys con WhatsApp. Así, ningún otro proceso de la máquina puede mandar ni
+- El puente **no abre puertos ni sockets** locales (FR-2). Sus conexiones de red son
+  la de Baileys con WhatsApp y, al conectar, una consulta HTTPS de la versión actual de
+  WhatsApp Web (`fetchLatestBaileysVersion`, que lee `raw.githubusercontent.com`; se
+  guarda 6 h y tiene un tope de 8 s). Sin esa consulta, WhatsApp rechaza con 405 la
+  versión que trae Baileys cuando envejece; si la consulta falla, se usa la última
+  conocida o la de Baileys. Así, ningún otro proceso de la máquina puede mandar ni
   leer mensajes a través de él.
 - Una línea de más de **1 MiB** o que no es JSON se descarta y se contesta con
   `error` `bad_json` (sección 7). Ninguna de las dos partes se cae por una línea mala.

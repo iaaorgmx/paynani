@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+- **WhatsApp: el puente vuelve a conectar cuando WhatsApp retira la versión de WhatsApp Web que trae Baileys** (Metis). Con `baileys` 7.0.0-rc14, WhatsApp rechazaba el socket con 405 «Connection Failure»: el puente quedaba en `connection_lost` cada minuto, sin conectar ni entregar código de vinculación (en la instalación de Metis, desde el 30-nov). Ahora, al conectar, `index.js` pide la versión actual con `fetchLatestBaileysVersion` (tope de 8 s, se guarda 6 h) y la pasa a `makeWASocket`; si no la consigue, usa la última conocida o la de Baileys. `WHATSAPP_BRIDGE.md` lo anota.
+
 - **PaynaniWeb: el combo «Type» del roster ya no muestra dos flechas** (Julian). `.combo` dibuja su propia flecha, pero sólo el selector de idioma le quitaba al `<select>` la flecha nativa (`appearance: none`). En «Add contact» y «Edit contact» se veían las dos. Ahora todo `<select>` dentro de `.combo` pierde la nativa (`app.css`), y en un formulario deja lugar a la derecha para la flecha (`web.css`). PaynaniWebMT lo recibe con `bin/sync_paynani.py`.
 
 ## 0.27.0 (2026-12-07)
