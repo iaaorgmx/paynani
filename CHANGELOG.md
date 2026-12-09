@@ -1,5 +1,9 @@
 # Changelog
 
+## Sin publicar
+
+- **PaynaniWeb: el combo «Type» del roster ya no muestra dos flechas** (Julian). `.combo` dibuja su propia flecha, pero sólo el selector de idioma le quitaba al `<select>` la flecha nativa (`appearance: none`). En «Add contact» y «Edit contact» se veían las dos. Ahora todo `<select>` dentro de `.combo` pierde la nativa (`app.css`), y en un formulario deja lugar a la derecha para la flecha (`web.css`). PaynaniWebMT lo recibe con `bin/sync_paynani.py`.
+
 ## 0.27.0 (2026-12-07)
 
 ### Si actualizas desde 0.26.0

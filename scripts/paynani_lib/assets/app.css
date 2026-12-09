@@ -327,6 +327,10 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   pointer-events: none;
 }
 
+/* Todo <select> dentro de un .combo pierde la flecha nativa: la flecha es la de
+   arriba. Antes sólo .langpick lo hacía, y el «Type» del roster mostraba dos (Julian). */
+.combo select { appearance: none; -webkit-appearance: none; }
+
 .langpick select:hover { border-color: var(--accent); }
 
 .langpick select:focus-visible {
