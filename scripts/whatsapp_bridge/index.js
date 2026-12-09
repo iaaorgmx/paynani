@@ -123,7 +123,13 @@ async function currentWaVersion() {
   return waVersion;
 }
 
+// Cada connect() toma un número. Si mientras espera (auth, versión: hasta 8 s) entra
+// otro connect() o un cierre, el primero no crea socket: si lo creara, quedaría vivo
+// sin que nadie lo cierre y escribiendo creds en un auth_dir ya borrado (Iris, #792).
+let connectSeq = 0;
+
 async function connect() {
+  const seq = ++connectSeq;
   clearTimeout(reconnectTimer);
   reconnectTimer = null;
   if (sock) {
@@ -133,6 +139,7 @@ async function connect() {
   }
   const { state: auth, saveCreds } = await B.useMultiFileAuthState(cfg.auth_dir);
   const version = await currentWaVersion();
+  if (seq !== connectSeq || closing) return; // otro connect() o un cierre ganó mientras esperaba
   const s = B.makeWASocket({
     ...(version ? { version } : {}),
     auth,
